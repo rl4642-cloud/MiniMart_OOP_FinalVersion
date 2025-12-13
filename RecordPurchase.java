@@ -49,8 +49,7 @@ public class RecordPurchase {
                     product.getId(),
                     product.getName(),
                     quantity,
-                    product.getPurchasePrice(),
-                    product.getPurchasePrice() // cost = purchase price
+                    product.getPurchasePrice()
             );
 
             // Save to files

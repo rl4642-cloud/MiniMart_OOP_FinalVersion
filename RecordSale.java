@@ -65,8 +65,7 @@ public class RecordSale {
                     product.getId(),
                     product.getName(),
                     quantity,
-                    product.getSellingPrice(),
-                    product.getPurchasePrice() // capture cost at time of sale
+                    product.getSellingPrice()
             );
 
             // Save to files

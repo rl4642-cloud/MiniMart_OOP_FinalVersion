@@ -15,18 +15,13 @@ public class DisplayTotalProfit {
         // Calculate profit from all sale transactions
         for (Transaction transaction : transactions) {
             if (transaction.getType() == Transaction.TransactionType.SALE) {
-                double cost = transaction.getCostPrice();
-                // backward compatibility: if cost not stored (old data), try product lookup
-                if (cost <= 0) {
-                    Product product = findProductById(transaction.getProductId());
-                    if (product != null) {
-                        cost = product.getPurchasePrice();
-                    }
+                Product product = findProductById(transaction.getProductId());
+                if (product != null) {
+                    double profit = transaction.getQuantity() *
+                            (transaction.getUnitPrice() - product.getPurchasePrice());
+                    totalProfit += profit;
+                    saleCount++;
                 }
-                double profit = transaction.getQuantity() *
-                        (transaction.getUnitPrice() - cost);
-                totalProfit += profit;
-                saleCount++;
             }
         }
 
