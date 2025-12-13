@@ -1,4 +1,5 @@
 import java.io.Serializable;
+import java.util.ArrayList;
 
 /**
  * Product class representing a product in the supermarket
@@ -7,6 +8,7 @@ import java.io.Serializable;
 public class Product implements Serializable {
     private static final long serialVersionUID = 1L;
     
+    private static ArrayList<Product> products = new ArrayList<>();
     private int id;
     private String name;
     private double purchasePrice;  // Cost price per unit
@@ -32,6 +34,7 @@ public class Product implements Serializable {
         this.stockQuantity = stockQuantity;
         this.lowStockThreshold = lowStockThreshold;
         productCount++;
+        products.add(this);
     }
     
     /**
@@ -51,6 +54,7 @@ public class Product implements Serializable {
         this.stockQuantity = stockQuantity;
         this.lowStockThreshold = lowStockThreshold;
         productCount++;
+        products.add(this);
     }
     
     // Getter methods
@@ -172,6 +176,14 @@ public class Product implements Serializable {
      */
     public static void resetNextId() {
         nextId = 1;
+    }
+
+    public static ArrayList<Product> getProductsList() {
+        return products;
+    }
+
+    public static void setProductsList(ArrayList<Product> list) {
+        products = list;
     }
     
     /**

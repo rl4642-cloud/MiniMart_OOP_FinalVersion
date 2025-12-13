@@ -4,7 +4,7 @@ import java.util.Scanner;
 public class EditProduct {
     public void run(MiniMart mart) {
         Scanner scanner = mart.getScanner();
-        ArrayList<Product> products = mart.getProducts();
+        ArrayList<Product> products = Product.getProductsList();
 
         System.out.println("\nMain Window --> Inventory Overview --> Edit product window");
         System.out.println("================");
@@ -20,7 +20,7 @@ public class EditProduct {
 
         try {
             int productId = Integer.parseInt(scanner.nextLine().trim());
-            Product product = mart.getProductById(productId);
+            Product product = findProductById(productId);
 
             if (product == null) {
                 System.out.println("Product with ID " + productId + " not found.");
@@ -85,7 +85,7 @@ public class EditProduct {
             }
 
             // Save to file
-            mart.persistProducts();
+            AddProduct.saveProducts();
 
             System.out.println("------------------------------------------------------------------------------------");
             System.out.println("Product updated successfully....Press Enter to continue");
@@ -95,6 +95,15 @@ public class EditProduct {
             System.out.println("Press Enter to continue");
             scanner.nextLine();
         }
+    }
+
+    private Product findProductById(int id) {
+        for (Product product : Product.getProductsList()) {
+            if (product.getId() == id) {
+                return product;
+            }
+        }
+        return null;
     }
 }
 

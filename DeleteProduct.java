@@ -4,7 +4,7 @@ import java.util.Scanner;
 public class DeleteProduct {
     public void run(MiniMart mart) {
         Scanner scanner = mart.getScanner();
-        ArrayList<Product> products = mart.getProducts();
+        ArrayList<Product> products = Product.getProductsList();
 
         System.out.println("\nMain Window --> Inventory Overview --> Delete product window");
         System.out.println("================");
@@ -32,7 +32,7 @@ public class DeleteProduct {
             }
 
             if (removed) {
-                mart.persistProducts(); // Save changes to file
+                AddProduct.saveProducts(); // Save changes to file
                 System.out.println("Product deleted successfully....Press Enter to continue");
                 scanner.nextLine();
             } else {

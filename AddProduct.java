@@ -1,10 +1,11 @@
 import java.util.ArrayList;
 import java.util.Scanner;
+import java.io.*;
 
 public class AddProduct {
     public void run(MiniMart mart) {
         Scanner scanner = mart.getScanner();
-        ArrayList<Product> products = mart.getProducts();
+        ArrayList<Product> products = Product.getProductsList();
 
         System.out.println("\nMain Window --> Inventory Overview --> Add a new product window: (Enter the following information)");
         System.out.println("================================================");
@@ -50,15 +51,56 @@ public class AddProduct {
 
         // Create new product with initial stock of 0
         Product newProduct = new Product(name, purchasePrice, sellingPrice, stockQuantity, lowStockThreshold);
-        products.add(newProduct);
 
         // Save to file
-        mart.persistProducts();
+        saveProducts();
 
         System.out.println("------------------------------------------------------------------------------------");
         System.out.println("Product added successfully!");
         System.out.println("Press Enter to continue");
         scanner.nextLine();
+    }
+
+    public static ArrayList<Product> loadProducts() {
+        ArrayList<Product> products = new ArrayList<>();
+        // Ensure static list starts clean before loading
+        Product.setProductsList(new ArrayList<>());
+        File file = new File("products.bin");
+        if (!file.exists()) {
+            System.out.println("No existing products file found. Starting with empty product catalog.");
+            Product.setProductsList(products);
+            return products;
+        }
+        try (ObjectInputStream ois = new ObjectInputStream(new FileInputStream(file))) {
+            int productCount = ois.readInt();
+            Product.setProductCount(productCount);
+            int nextId = ois.readInt();
+            Product.setNextId(nextId);
+            for (int i = 0; i < productCount; i++) {
+                Product product = (Product) ois.readObject();
+                products.add(product);
+            }
+            System.out.println("Loaded " + productCount + " products from file.");
+        } catch (IOException | ClassNotFoundException e) {
+            System.out.println("Error loading products from file: " + e.getMessage());
+            System.out.println("Starting with empty product catalog.");
+        }
+        Product.setProductsList(products);
+        return products;
+    }
+
+    public static void saveProducts() {
+        try (ObjectOutputStream oos = new ObjectOutputStream(new FileOutputStream("products.bin"))) {
+            ArrayList<Product> products = Product.getProductsList();
+            oos.writeInt(products.size());
+            oos.writeInt(Product.getNextId());
+            for (Product product : products) {
+                oos.writeObject(product);
+            }
+            oos.flush();
+        } catch (IOException e) {
+            System.out.println("Error saving products to file: " + e.getMessage());
+        }
     }
 }
 

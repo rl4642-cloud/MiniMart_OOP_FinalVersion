@@ -1,4 +1,5 @@
 import java.io.Serializable;
+import java.util.ArrayList;
 
 /**
  * Transaction class representing a purchase or sale transaction
@@ -7,6 +8,7 @@ import java.io.Serializable;
 public class Transaction implements Serializable {
     private static final long serialVersionUID = 1L;
     
+    private static ArrayList<Transaction> transactions = new ArrayList<>();
     public enum TransactionType {
         PURCHASE,  // Restocking
         SALE       // Sales
@@ -19,6 +21,7 @@ public class Transaction implements Serializable {
     private int quantity;
     private double unitPrice;
     private double totalAmount;
+    private double costPrice; // purchase cost at time of transaction (for SALE)
     private static int transactionCount = 0;
     private static int nextTransactionId = 1;
     
@@ -29,23 +32,26 @@ public class Transaction implements Serializable {
      * @param productName Product name
      * @param quantity Quantity involved
      * @param unitPrice Unit price
+     * @param costPrice Purchase cost per unit at the time (for SALE); for PURCHASE equals unitPrice
      */
-    public Transaction(TransactionType type, int productId, String productName, int quantity, double unitPrice) {
+    public Transaction(TransactionType type, int productId, String productName, int quantity, double unitPrice, double costPrice) {
         this.transactionId = nextTransactionId++;
         this.type = type;
         this.productId = productId;
         this.productName = productName;
         this.quantity = quantity;
         this.unitPrice = unitPrice;
+        this.costPrice = costPrice;
         this.totalAmount = quantity * unitPrice;
         transactionCount++;
+        transactions.add(this);
     }
     
     /**
      * Constructor with specified ID (for loading from file)
      */
     public Transaction(int transactionId, TransactionType type, int productId, String productName, 
-                      int quantity, double unitPrice, double totalAmount) {
+                      int quantity, double unitPrice, double totalAmount, double costPrice) {
         this.transactionId = transactionId;
         this.type = type;
         this.productId = productId;
@@ -53,7 +59,9 @@ public class Transaction implements Serializable {
         this.quantity = quantity;
         this.unitPrice = unitPrice;
         this.totalAmount = totalAmount;
+        this.costPrice = costPrice;
         transactionCount++;
+        transactions.add(this);
     }
     
     // Getter methods
@@ -83,6 +91,10 @@ public class Transaction implements Serializable {
     
     public double getTotalAmount() {
         return totalAmount;
+    }
+
+    public double getCostPrice() {
+        return costPrice;
     }
     
     /**
@@ -115,6 +127,14 @@ public class Transaction implements Serializable {
      */
     public static void setNextTransactionId(int id) {
         nextTransactionId = id;
+    }
+
+    public static ArrayList<Transaction> getTransactionsList() {
+        return transactions;
+    }
+
+    public static void setTransactionsList(ArrayList<Transaction> list) {
+        transactions = list;
     }
     
     /**

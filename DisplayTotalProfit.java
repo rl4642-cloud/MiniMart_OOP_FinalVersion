@@ -4,7 +4,7 @@ import java.util.Scanner;
 public class DisplayTotalProfit {
     public void run(MiniMart mart) {
         Scanner scanner = mart.getScanner();
-        ArrayList<Transaction> transactions = mart.getTransactions();
+        ArrayList<Transaction> transactions = Transaction.getTransactionsList();
 
         System.out.println("\nMain Window --> Total Profit Report");
         System.out.println("================");
@@ -15,13 +15,18 @@ public class DisplayTotalProfit {
         // Calculate profit from all sale transactions
         for (Transaction transaction : transactions) {
             if (transaction.getType() == Transaction.TransactionType.SALE) {
-                Product product = mart.getProductById(transaction.getProductId());
-                if (product != null) {
-                    double profit = transaction.getQuantity() *
-                            (transaction.getUnitPrice() - product.getPurchasePrice());
-                    totalProfit += profit;
-                    saleCount++;
+                double cost = transaction.getCostPrice();
+                // backward compatibility: if cost not stored (old data), try product lookup
+                if (cost <= 0) {
+                    Product product = findProductById(transaction.getProductId());
+                    if (product != null) {
+                        cost = product.getPurchasePrice();
+                    }
                 }
+                double profit = transaction.getQuantity() *
+                        (transaction.getUnitPrice() - cost);
+                totalProfit += profit;
+                saleCount++;
             }
         }
 
@@ -47,6 +52,15 @@ public class DisplayTotalProfit {
 
         System.out.println("\nPress Enter to continue");
         scanner.nextLine();
+    }
+
+    private Product findProductById(int id) {
+        for (Product product : Product.getProductsList()) {
+            if (product.getId() == id) {
+                return product;
+            }
+        }
+        return null;
     }
 }
 

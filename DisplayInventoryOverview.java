@@ -5,12 +5,12 @@ import java.util.Scanner;
 public class DisplayInventoryOverview {
     public void run(MiniMart mart) {
         Scanner scanner = mart.getScanner();
-        ArrayList<Product> products = mart.getProducts();
 
         while (true) {
             System.out.println("\nMain Window --> Inventory Overview");
             System.out.println("================");
 
+            ArrayList<Product> products = Product.getProductsList();
             if (products.isEmpty()) {
                 System.out.println("No products in the catalog.");
             } else {
@@ -49,24 +49,24 @@ public class DisplayInventoryOverview {
             }
 
             // Show submenu for operations
-            mart.showInventorySubMenu();
+            displayInventorySubMenu();
             String choice = scanner.nextLine().trim();
 
             switch (choice) {
                 case "1":
-                    mart.addProduct();
+                    new AddProduct().run(mart);
                     break;
                 case "2":
-                    mart.editProduct();
+                    new EditProduct().run(mart);
                     break;
                 case "3":
-                    mart.deleteProduct();
+                    new DeleteProduct().run(mart);
                     break;
                 case "4":
-                    mart.recordPurchase();
+                    new RecordPurchase().run(mart);
                     break;
                 case "5":
-                    mart.recordSale();
+                    new RecordSale().run(mart);
                     break;
                 case "6":
                     return; // Go back to main menu
@@ -76,6 +76,17 @@ public class DisplayInventoryOverview {
                     scanner.nextLine();
             }
         }
+    }
+
+    private void displayInventorySubMenu() {
+        System.out.println("\nChoose one of the following options:");
+        System.out.println("(1) Add a new product");
+        System.out.println("(2) Edit product information");
+        System.out.println("(3) Delete a product");
+        System.out.println("(4) Record purchase (restocking)");
+        System.out.println("(5) Record sale");
+        System.out.println("(6) Back to Main Window");
+        System.out.print("Enter Your Choice: ");
     }
 }
 

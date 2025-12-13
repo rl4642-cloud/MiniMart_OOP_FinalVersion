@@ -4,8 +4,8 @@ import java.util.Scanner;
 public class RecordPurchase {
     public void run(MiniMart mart) {
         Scanner scanner = mart.getScanner();
-        ArrayList<Product> products = mart.getProducts();
-        ArrayList<Transaction> transactions = mart.getTransactions();
+        ArrayList<Product> products = Product.getProductsList();
+        ArrayList<Transaction> transactions = Transaction.getTransactionsList();
 
         System.out.println("\nMain Window --> Inventory Overview --> Record Purchase (Restocking) window");
         System.out.println("================");
@@ -21,7 +21,7 @@ public class RecordPurchase {
 
         try {
             int productId = Integer.parseInt(scanner.nextLine().trim());
-            Product product = mart.getProductById(productId);
+            Product product = findProductById(productId);
 
             if (product == null) {
                 System.out.println("Product with ID " + productId + " not found.");
@@ -44,18 +44,18 @@ public class RecordPurchase {
             product.increaseStock(quantity);
 
             // Record transaction
-            Transaction purchase = new Transaction(
+            new Transaction(
                     Transaction.TransactionType.PURCHASE,
                     product.getId(),
                     product.getName(),
                     quantity,
-                    product.getPurchasePrice()
+                    product.getPurchasePrice(),
+                    product.getPurchasePrice() // cost = purchase price
             );
-            transactions.add(purchase);
 
             // Save to files
-            mart.persistProducts();
-            mart.persistTransactions();
+            AddProduct.saveProducts();
+            DisplayAllTransactions.saveTransactions();
 
             System.out.println("------------------------------------------------------------------------------------");
             System.out.println("Purchase recorded successfully!");
@@ -71,6 +71,15 @@ public class RecordPurchase {
             System.out.println("Press Enter to continue");
             scanner.nextLine();
         }
+    }
+
+    private Product findProductById(int id) {
+        for (Product product : Product.getProductsList()) {
+            if (product.getId() == id) {
+                return product;
+            }
+        }
+        return null;
     }
 }
 
